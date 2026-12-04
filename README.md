@@ -19,7 +19,7 @@ An All-in-One AI Assistant - Chat, Summarize, Translate, Code, Caption, Story an
 - Vercel Hosting
 
 ## 🚀 Live Demo
-https://praveen-ai.vercel.app
+https://praveen-ai-gray.vercel.app/
 
 ## 👨‍💻 Made By
 Praveen Sahu
