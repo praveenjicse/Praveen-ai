@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Praveen AI</title>
+<title>PRAVEEN AI</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
@@ -15,7 +15,6 @@
   }
   #bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
   .brand { font-family: 'Orbitron', sans-serif; letter-spacing: .08em; }
-
   .glass {
     background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.02));
     border: 1px solid rgba(255,255,255,.12);
@@ -25,7 +24,6 @@
   }
   .tilt { transform-style: preserve-3d; transition: transform .25s ease, box-shadow .3s ease; will-change: transform; }
   .tilt:hover { box-shadow: 0 30px 60px rgba(120,80,255,.35), 0 0 30px rgba(0,229,255,.15); }
-
   .neon-btn {
     padding: .7rem 1.4rem; border-radius: 999px; font-weight: 600; color: #fff; cursor: pointer;
     background: linear-gradient(90deg, #7c3aed, #06b6d4);
@@ -35,29 +33,23 @@
   .neon-btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 18px rgba(124,58,237,.9), 0 0 45px rgba(6,182,212,.7); filter: brightness(1.15); }
   .neon-btn:active { transform: scale(.97); }
   .neon-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
-
   .nav-btn { transition: all .3s ease; }
   .nav-btn.active { background: linear-gradient(90deg, rgba(124,58,237,.45), rgba(6,182,212,.25)); box-shadow: 0 0 18px rgba(124,58,237,.5); border-color: rgba(0,229,255,.5) !important; }
-
   .panel { display: none; }
   .panel.active { display: block; animation: slide3d .7s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes slide3d {
     from { opacity: 0; transform: perspective(1400px) rotateY(-28deg) translateX(90px) scale(.94); }
     to   { opacity: 1; transform: perspective(1400px) rotateY(0) translateX(0) scale(1); }
   }
-  #homeSec.active { display: block; animation: fadeIn 1s ease both; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px);} to {opacity:1; transform:none;} }
-
   .stage { perspective: 1400px; }
-  textarea, select, input {
+  textarea, select {
     background: rgba(5,3,15,.55) !important; border: 1px solid rgba(255,255,255,.12) !important;
     color: #e6eaff !important; border-radius: .9rem; outline: none;
   }
-  textarea:focus, select:focus, input:focus { border-color: rgba(0,229,255,.6) !important; box-shadow: 0 0 0 3px rgba(0,229,255,.15); }
+  textarea:focus, select:focus { border-color: rgba(0,229,255,.6) !important; box-shadow: 0 0 0 3px rgba(0,229,255,.15); }
   .output { white-space: pre-wrap; line-height: 1.7; }
   .float { animation: floaty 6s ease-in-out infinite; }
   @keyframes floaty { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-12px);} }
-
   .bubble { max-width: 85%; padding: .75rem 1rem; border-radius: 1rem; white-space: pre-wrap; line-height: 1.6; font-size: .9rem; }
   .bubble.user { margin-left: auto; background: linear-gradient(90deg, rgba(124,58,237,.6), rgba(6,182,212,.5)); }
   .bubble.ai { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); }
@@ -69,16 +61,13 @@
 </head>
 <body>
 <canvas id="bgCanvas"></canvas>
-
 <div class="relative z-10 min-h-screen flex flex-col md:flex-row">
-
-  <!-- SIDEBAR -->
   <aside class="md:w-72 p-4 md:p-6 md:sticky md:top-0 md:h-screen flex md:flex-col gap-3">
     <div class="glass p-4 tilt hidden md:block">
       <div class="brand text-2xl font-extrabold bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-transparent">PRAVEEN AI</div>
-      <p class="text-xs text-slate-400 mt-1">Your personal AI assistant</p>
+      <p class="text-xs text-slate-400 mt-1">Made by Praveen Sahu</p>
     </div>
-    <nav id="nav" class="flex md:flex-col gap-3 overflow-x-auto md:overflow-visible pb-1 w-full md:mt-4" style="perspective:1000px">
+    <nav class="flex md:flex-col gap-3 overflow-x-auto md:overflow-visible pb-1 w-full md:mt-4" style="perspective:1000px">
       <button data-target="home" class="nav-btn active tilt glass px-4 py-3 text-left whitespace-nowrap text-sm font-semibold">🏠 Home</button>
       <button data-target="chat" class="nav-btn tilt glass px-4 py-3 text-left whitespace-nowrap text-sm font-semibold">💬 Chat AI</button>
       <button data-target="summarize" class="nav-btn tilt glass px-4 py-3 text-left whitespace-nowrap text-sm font-semibold">📝 Summarizer</button>
@@ -89,27 +78,13 @@
       <button data-target="prompt" class="nav-btn tilt glass px-4 py-3 text-left whitespace-nowrap text-sm font-semibold">🎨 Prompt Maker</button>
     </nav>
   </aside>
-
-  <!-- MAIN -->
   <main class="flex-1 p-4 md:p-8 stage">
-
-    <!-- API KEY BAR -->
-    <div class="glass tilt p-4 mb-2 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-      <div class="text-sm text-slate-300 font-semibold whitespace-nowrap">🔑 Gemini API Key</div>
-      <input id="apiKey" type="password" placeholder="AIza... yahan API key paste karo" class="flex-1 px-4 py-2.5 text-sm" />
-      <div class="flex gap-2">
-        <button id="saveKey" class="neon-btn text-sm px-5 py-2">Save</button>
-        <button id="clearKey" class="px-4 py-2 text-sm rounded-full glass transition hover:text-red-300">Clear</button>
-      </div>
-    </div>
-    <div id="keyStatus" class="text-xs text-slate-400 mb-6 pl-2"></div>
-
-    <!-- HOME -->
     <section id="homeSec" class="panel active">
       <div class="glass tilt p-6 md:p-10 grid md:grid-cols-2 gap-8 items-center">
         <div>
           <p class="text-cyan-300 text-sm font-semibold tracking-widest uppercase">Welcome</p>
           <h1 class="brand text-4xl md:text-6xl font-extrabold mt-2 bg-gradient-to-r from-violet-400 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent">PRAVEEN AI</h1>
+          <p class="mt-2 text-sm text-slate-400">Made by Praveen Sahu</p>
           <p class="mt-4 text-slate-300 leading-relaxed">Hindi aur English dono me chat karo, text summarize karo, translate karo, code likho/fix karo, caption aur story banao, aur image ke liye prompt banao, sab ek jagah.</p>
           <div class="mt-6 flex flex-wrap gap-3">
             <button data-target="chat" class="neon-btn nav-jump">Chat shuru karo →</button>
@@ -125,373 +100,328 @@
         <div class="glass tilt p-5"><div class="text-2xl">🎨</div><div class="font-semibold mt-2">Prompt Maker</div><p class="text-xs text-slate-400 mt-1">Image prompts</p></div>
       </div>
     </section>
-
-    <!-- PANELS are built by JS -->
     <div id="panels"></div>
   </main>
 </div>
 
-<!-- Main app script (classic, runs first) -->
 <script>
-  const KEY_STORAGE = 'praveenGeminiKey';
-  const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=';
-
-  /* ---------- 3D TILT (all .tilt cards) ---------- */
-  function bindTilt(el) {
-    const max = 12;
-    el.addEventListener('mousemove', (e) => {
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - .5;
-      const py = (e.clientY - r.top) / r.height - .5;
-      el.style.transform = `perspective(900px) rotateX(${-py * max}deg) rotateY(${px * max}deg) translateY(-10px) translateZ(20px)`;
-    });
-    el.addEventListener('mouseleave', () => { el.style.transform = ''; });
-  }
-  document.querySelectorAll('.tilt').forEach(bindTilt);
-
-  /* ---------- GEMINI CALL ---------- */
-  async function callGemini(contents) {
-    const key = (localStorage.getItem(KEY_STORAGE) || '').trim();
-    if (!key) {
-      alert('Pehle API Key dalo');
-      throw new Error('API key missing');
-    }
-    const res = await fetch(GEMINI_URL + encodeURIComponent(key), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const msg = data?.error?.message || `API error (${res.status})`;
-      if (res.status === 400 || res.status === 403) alert('API Key galat lag rahi hai: ' + msg);
-      throw new Error(msg);
-    }
-    const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('');
-    if (!text) throw new Error('Koi jawab nahi mila.');
-    return text;
-  }
-  const ask = (prompt) => callGemini([{ role: 'user', parts: [{ text: prompt }] }]);
-
-  /* ---------- API KEY (saved in localStorage, survives reload) ---------- */
-  const keyInput = document.getElementById('apiKey');
-  const keyStatus = document.getElementById('keyStatus');
-  function refreshKeyStatus() {
-    const k = localStorage.getItem(KEY_STORAGE);
-    keyStatus.textContent = k
-      ? `✅ API key saved: ${k.slice(0, 6)}••••${k.slice(-4)}`
-      : '⚠️ Abhi key save nahi hai';
-  }
-  document.getElementById('saveKey').addEventListener('click', () => {
-    const v = keyInput.value.trim();
-    if (!v) { alert('Pehle API Key dalo'); return; }
-    localStorage.setItem(KEY_STORAGE, v);
-    keyInput.value = '';
-    refreshKeyStatus();
+/* =========================================================
+   CONFIG - SECRET VERSION
+   Key ab code me nahi hai, sirf Vercel me hai.
+   Website -> /api/chat.js -> Gemini
+   ========================================================= */
+async function askAI(contents) {
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents })
   });
-  document.getElementById('clearKey').addEventListener('click', () => {
-    localStorage.removeItem(KEY_STORAGE);
-    refreshKeyStatus();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Server busy hai, 30 second baad fir try karo');
+  if (!data.reply) throw new Error('Koi jawab nahi mila, dobara try karo.');
+  return data.reply;
+}
+const ask = (prompt) => askAI([{ role: 'user', parts: [{ text: prompt }] }]);
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function bindTilt(el) {
+  const max = 12;
+  el.addEventListener('mousemove', (e) => {
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - .5;
+    const py = (e.clientY - r.top) / r.height - .5;
+    el.style.transform = `perspective(900px) rotateX(${-py * max}deg) rotateY(${px * max}deg) translateY(-10px) translateZ(20px)`;
   });
-  refreshKeyStatus();
+  el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+}
+function typingHTML() {
+  return '<div class="typing"><span></span><span></span><span></span> <em class="text-slate-400 not-italic ml-2">Typing...</em></div>';
+}
 
-  /* ---------- FUNCTION CONFIG ---------- */
-  const FUNCS = {
-    summarize: {
-      icon: '📝', title: 'Summarizer', desc: 'Lamba text paste karo, chhota summary paao.',
-      placeholder: 'Lamba text yahan paste karo...', btn: 'Summarize',
-      options: { label: 'Length', items: ['Short (3 bullets)', 'Medium (paragraph)', 'Detailed (key points)'] },
-      build: (t, o) => `Is text ko ${['3 short bullet points me', 'ek chhote paragraph me', 'main key points ke saath detail me'][o]} summarize karo. Jis bhasha me text hai usi me jawab do.\n\nText:\n${t}`
-    },
-    translate: {
-      icon: '🌐', title: 'Translator', desc: 'Hindi se English aur English se Hindi.',
-      placeholder: 'Translate karne wala text likho...', btn: 'Translate',
-      options: { label: 'Direction', items: ['Hindi → English', 'English → Hindi'] },
-      build: (t, o) => `${o === 0 ? 'Is Hindi text ko natural English me' : 'Is English text ko natural Hindi (Devanagari) me'} translate karo. Sirf translation do.\n\n${t}`
-    },
-    code: {
-      icon: '💻', title: 'Code Helper', desc: 'Code likho, bugs fix karo, ya samjho.',
-      placeholder: 'Requirement likho ya code paste karo...', btn: 'Run',
-      options: { label: 'Mode', items: ['Code likho', 'Bug fix karo', 'Code samjhao'] },
-      build: (t, o) => [
-        `Is requirement ke liye clean, working code likho with short explanation:\n\n${t}`,
-        `Is code me bug dhundho, fix karo aur fixed code + kya galat tha, explain karo:\n\n${t}`,
-        `Is code ko line-by-line simple Hindi/English me samjhao:\n\n${t}`
-      ][o]
-    },
-    caption: {
-      icon: '📸', title: 'Caption Maker', desc: 'Instagram caption, hashtags aur bio.',
-      placeholder: 'Post ka topic / photo ka context likho...', btn: 'Generate',
-      options: { label: 'Type', items: ['Instagram caption', 'Instagram bio', 'Caption (Hinglish, trendy)'] },
-      build: (t, o) => [
-        `Is topic par 5 catchy Instagram captions emojis aur hashtags ke saath likho:\n\n${t}`,
-        `Is vibe ke liye ek stylish Instagram bio (150 characters ke andar) 3 options me likho:\n\n${t}`,
-        `Is topic par 5 trendy Hinglish captions likho, har ek ke saath hashtags:\n\n${t}`
-      ][o]
-    },
-    story: {
-      icon: '✍️', title: 'Story Writer', desc: 'Kahani, essay ya application likho.',
-      placeholder: 'Topic / details likho...', btn: 'Write',
-      options: { label: 'Type', items: ['Kahani (Story)', 'Essay', 'Application (Leave / Job)'] },
-      build: (t, o) => [
-        `Is idea par ek interesting, emotional short kahani likho (Hindi me):\n\n${t}`,
-        `Is topic par ek achha essay likho with intro, body, conclusion:\n\n${t}`,
-        `Is situation ke liye ek professional application/letter likho, formal format me:\n\n${t}`
-      ][o]
-    },
-    prompt: {
-      icon: '🎨', title: 'Prompt Maker', desc: 'Image generate karne ke liye detailed prompt banao.',
-      placeholder: 'Jo image chahiye woh simple words me likho...', btn: 'Make Prompt',
-      options: { label: 'Style', items: ['Photorealistic', 'Cinematic 3D', 'Anime', 'Logo / Minimal'] },
-      build: (t, o) => `Is idea ke liye ek detailed AI image prompt English me banao (subject, setting, lighting, camera, mood, style: ${['photorealistic', 'cinematic 3D render', 'anime', 'minimal logo design'][o]}). Prompt ke baad negative prompt bhi do.\n\nIdea: ${t}`
-    }
-  };
+/* =========================================================
+   CHAT AI (multi-turn)
+   ========================================================= */
+const chatSec = document.createElement('section');
+chatSec.className = 'panel';
+chatSec.dataset.panel = 'chat';
+chatSec.innerHTML = `
+  <div class="glass tilt p-6 md:p-8">
+    <div class="flex items-center gap-3">
+      <div class="text-3xl float">💬</div>
+      <div>
+        <h2 class="brand text-2xl md:text-3xl font-bold bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">Chat AI</h2>
+        <p class="text-sm text-slate-400">Hindi ya English me koi bhi sawal poochho.</p>
+      </div>
+    </div>
+    <div id="chatLog" class="mt-6 h-[360px] overflow-y-auto flex flex-col gap-3 p-4 rounded-2xl bg-black/20 border border-white/10">
+      <div class="bubble ai">Namaste! Main Praveen AI hoon. Kuch bhi poochho.</div>
+    </div>
+    <div class="mt-4 flex gap-3 items-end">
+      <textarea id="chatInput" rows="2" placeholder="Apna sawal likho... (Enter = Send, Shift+Enter = nayi line)" class="flex-1 p-3 text-sm"></textarea>
+      <button id="chatSend" class="neon-btn">Send</button>
+    </div>
+    <div class="mt-3">
+      <button id="chatClear" class="text-xs px-4 py-2 rounded-full glass transition hover:text-red-300">🗑 Chat clear</button>
+    </div>
+  </div>`;
+document.getElementById('panels').appendChild(chatSec);
+chatSec.querySelectorAll('.tilt').forEach(bindTilt);
+const chatLog = chatSec.querySelector('#chatLog');
+const chatInput = chatSec.querySelector('#chatInput');
+const chatSend = chatSec.querySelector('#chatSend');
+let chatHistory = [];
+function addBubble(cls, text) {
+  const b = document.createElement('div');
+  b.className = 'bubble ' + cls;
+  b.textContent = text;
+  chatLog.appendChild(b);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return b;
+}
+async function sendChat() {
+  const text = chatInput.value.trim();
+  if (!text) return;
+  chatInput.value = '';
+  addBubble('user', text);
+  chatHistory.push({ role: 'user', parts: [{ text }] });
+  const typing = addBubble('ai typing', '');
+  typing.innerHTML = '<span></span><span></span><span></span>';
+  chatSend.disabled = true;
+  try {
+    const reply = await askAI(chatHistory);
+    chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+    typing.className = 'bubble ai';
+    typing.textContent = reply;
+  } catch (err) {
+    chatHistory.pop();
+    typing.className = 'bubble ai';
+    typing.textContent = '❌ ' + err.message;
+  } finally {
+    chatSend.disabled = false;
+    chatLog.scrollTop = chatLog.scrollHeight;
+    chatInput.focus();
+  }
+}
+chatSend.addEventListener('click', sendChat);
+chatInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+chatSec.querySelector('#chatClear').addEventListener('click', () => {
+  chatHistory = [];
+  chatLog.innerHTML = '<div class="bubble ai">Chat clear ho gaya. Naya sawal poochho.</div>';
+});
 
-  const panelsEl = document.getElementById('panels');
-
-  /* ---------- CHAT PANEL (multi-turn) ---------- */
-  const chatSec = document.createElement('section');
-  chatSec.className = 'panel';
-  chatSec.dataset.panel = 'chat';
-  chatSec.innerHTML = `
+/* =========================================================
+   OTHER 6 FUNCTIONS
+   ========================================================= */
+const FUNCS = {
+  summarize: {
+    icon: '📝', title: 'Summarizer', desc: 'Lamba text paste karo, chhota summary paao.',
+    placeholder: 'Lamba text yahan paste karo...', btn: 'Summarize',
+    options: { label: 'Length', items: ['Short (3 bullets)', 'Medium (paragraph)', 'Detailed (key points)'] },
+    build: (t, o) => `Is text ko ${['3 short bullet points me', 'ek chhote paragraph me', 'main key points ke saath detail me'][o]} summarize karo. Jis bhasha me text hai usi me jawab do.\n\nText:\n${t}`
+  },
+  translate: {
+    icon: '🌐', title: 'Translator', desc: 'Hindi se English aur English se Hindi.',
+    placeholder: 'Translate karne wala text likho...', btn: 'Translate',
+    options: { label: 'Direction', items: ['Hindi → English', 'English → Hindi'] },
+    build: (t, o) => `${o === 0 ? 'Is Hindi text ko natural English me' : 'Is English text ko natural Hindi (Devanagari) me'} translate karo. Sirf translation do.\n\n${t}`
+  },
+  code: {
+    icon: '💻', title: 'Code Helper', desc: 'Code likho, bugs fix karo, ya samjho.',
+    placeholder: 'Requirement likho ya code paste karo...', btn: 'Run',
+    options: { label: 'Mode', items: ['Code likho', 'Bug fix karo', 'Code samjhao'] },
+    build: (t, o) => [
+      `Is requirement ke liye clean, working code likho with short explanation:\n\n${t}`,
+      `Is code me bug dhundho, fix karo aur fixed code + kya galat tha, explain karo:\n\n${t}`,
+      `Is code ko line-by-line simple Hindi/English me samjhao:\n\n${t}`
+    ][o]
+  },
+  caption: {
+    icon: '📸', title: 'Caption Maker', desc: 'Instagram caption, hashtags aur bio.',
+    placeholder: 'Post ka topic / photo ka context likho...', btn: 'Generate',
+    options: { label: 'Type', items: ['Instagram caption', 'Instagram bio', 'Caption (Hinglish, trendy)'] },
+    build: (t, o) => [
+      `Is topic par 5 catchy Instagram captions emojis aur hashtags ke saath likho:\n\n${t}`,
+      `Is vibe ke liye ek stylish Instagram bio (150 characters ke andar) 3 options me likho:\n\n${t}`,
+      `Is topic par 5 trendy Hinglish captions likho, har ek ke saath hashtags:\n\n${t}`
+    ][o]
+  },
+  story: {
+    icon: '✍️', title: 'Story Writer', desc: 'Kahani, essay ya application likho.',
+    placeholder: 'Topic / details likho...', btn: 'Write',
+    options: { label: 'Type', items: ['Kahani (Story)', 'Essay', 'Application (Leave / Job)'] },
+    build: (t, o) => [
+      `Is idea par ek interesting, emotional short kahani likho (Hindi me):\n\n${t}`,
+      `Is topic par ek achha essay likho with intro, body, conclusion:\n\n${t}`,
+      `Is situation ke liye ek professional application/letter likho, formal format me:\n\n${t}`
+    ][o]
+  },
+  prompt: {
+    icon: '🎨', title: 'Prompt Maker', desc: 'Image generate karne ke liye detailed prompt banao.',
+    placeholder: 'Jo image chahiye woh simple words me likho...', btn: 'Make Prompt',
+    options: { label: 'Style', items: ['Photorealistic', 'Cinematic 3D', 'Anime', 'Logo / Minimal'] },
+    build: (t, o) => `Is idea ke liye ek detailed AI image prompt English me banao (subject, setting, lighting, camera, mood, style: ${['photorealistic', 'cinematic 3D render', 'anime', 'minimal logo design'][o]}). Prompt ke baad negative prompt bhi do.\n\nIdea: ${t}`
+  }
+};
+const panelsEl = document.getElementById('panels');
+for (const [key, f] of Object.entries(FUNCS)) {
+  const sec = document.createElement('section');
+  sec.className = 'panel';
+  sec.dataset.panel = key;
+  sec.innerHTML = `
     <div class="glass tilt p-6 md:p-8">
       <div class="flex items-center gap-3">
-        <div class="text-3xl float">💬</div>
+        <div class="text-3xl float">${f.icon}</div>
         <div>
-          <h2 class="brand text-2xl md:text-3xl font-bold bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">Chat AI</h2>
-          <p class="text-sm text-slate-400">Hindi ya English me koi bhi sawal poochho.</p>
+          <h2 class="brand text-2xl md:text-3xl font-bold bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">${f.title}</h2>
+          <p class="text-sm text-slate-400">${f.desc}</p>
         </div>
       </div>
-      <div id="chatLog" class="mt-6 h-[360px] overflow-y-auto flex flex-col gap-3 p-4 rounded-2xl bg-black/20 border border-white/10">
-        <div class="bubble ai">Namaste! Main Praveen AI hoon. Kuch bhi poochho.</div>
-      </div>
-      <div class="mt-4 flex gap-3 items-end">
-        <textarea id="chatInput" rows="2" placeholder="Apna sawal likho... (Enter = Send, Shift+Enter = nayi line)" class="flex-1 p-3 text-sm"></textarea>
-        <button id="chatSend" class="neon-btn">Send</button>
-      </div>
-      <div class="mt-3 flex items-center gap-4">
-        <button id="chatClear" class="text-xs px-4 py-2 rounded-full glass transition hover:text-red-300">🗑 Chat clear</button>
+      <div class="mt-6 grid gap-4">
+        ${f.options ? `
+        <label class="text-sm text-slate-300">${f.options.label}
+          <select class="mt-1 w-full px-4 py-2.5 text-sm">
+            ${f.options.items.map((it, i) => `<option value="${i}">${it}</option>`).join('')}
+          </select>
+        </label>` : ''}
+        <textarea rows="6" placeholder="${f.placeholder}" class="w-full p-4 text-sm"></textarea>
+        <div class="flex flex-wrap gap-3 items-center">
+          <button class="neon-btn run-btn">✨ ${f.btn}</button>
+          <button class="clear-btn px-5 py-2.5 rounded-full glass text-sm transition hover:text-red-300">Clear</button>
+        </div>
+        <div class="out glass p-5 min-h-[80px] hidden"><div class="output text-sm text-slate-200"></div></div>
       </div>
     </div>`;
-  panelsEl.appendChild(chatSec);
-  chatSec.querySelectorAll('.tilt').forEach(bindTilt);
-
-  const chatLog = chatSec.querySelector('#chatLog');
-  const chatInput = chatSec.querySelector('#chatInput');
-  const chatSend = chatSec.querySelector('#chatSend');
-  let history = [];
-
-  function addBubble(role, text) {
-    const b = document.createElement('div');
-    b.className = 'bubble ' + (role === 'user' ? 'user' : 'ai');
-    b.textContent = text;
-    chatLog.appendChild(b);
-    chatLog.scrollTop = chatLog.scrollHeight;
-    return b;
-  }
-
-  async function sendChat() {
-    const text = chatInput.value.trim();
-    if (!text) return;
-    if (!localStorage.getItem(KEY_STORAGE)) { alert('Pehle API Key dalo'); return; }
-    chatInput.value = '';
-    addBubble('user', text);
-    history.push({ role: 'user', parts: [{ text }] });
-
-    const typing = document.createElement('div');
-    typing.className = 'bubble ai typing';
-    typing.innerHTML = '<span></span><span></span><span></span>';
-    chatLog.appendChild(typing);
-    chatLog.scrollTop = chatLog.scrollHeight;
-    chatSend.disabled = true;
-
+  panelsEl.appendChild(sec);
+  sec.querySelectorAll('.tilt').forEach(bindTilt);
+  const ta = sec.querySelector('textarea');
+  const sel = sec.querySelector('select');
+  const out = sec.querySelector('.out');
+  const outText = sec.querySelector('.output');
+  const runBtn = sec.querySelector('.run-btn');
+  runBtn.addEventListener('click', async () => {
+    const text = ta.value.trim();
+    if (!text) { alert('Pehle kuch likho.'); return; }
+    const prompt = f.build(text, sel ? +sel.value : 0);
+    runBtn.disabled = true;
+    out.classList.remove('hidden');
+    outText.innerHTML = typingHTML();
     try {
-      const reply = await callGemini(history);
-      history.push({ role: 'model', parts: [{ text: reply }] });
-      typing.replaceWith(Object.assign(document.createElement('div'), { className: 'bubble ai', textContent: reply }));
+      outText.textContent = await ask(prompt);
     } catch (err) {
-      history.pop();
-      typing.replaceWith(Object.assign(document.createElement('div'), { className: 'bubble ai', textContent: '❌ ' + err.message }));
+      outText.textContent = '❌ ' + err.message;
     } finally {
-      chatSend.disabled = false;
-      chatLog.scrollTop = chatLog.scrollHeight;
-      chatInput.focus();
+      runBtn.disabled = false;
     }
-  }
-  chatSend.addEventListener('click', sendChat);
-  chatInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
   });
-  chatSec.querySelector('#chatClear').addEventListener('click', () => {
-    history = [];
-    chatLog.innerHTML = '<div class="bubble ai">Chat clear ho gaya. Naya sawal poochho.</div>';
+  sec.querySelector('.clear-btn').addEventListener('click', () => {
+    ta.value = ''; out.classList.add('hidden'); outText.textContent = '';
   });
-
-  /* ---------- OTHER FUNCTION PANELS ---------- */
-  for (const [key, f] of Object.entries(FUNCS)) {
-    const sec = document.createElement('section');
-    sec.className = 'panel';
-    sec.dataset.panel = key;
-    sec.innerHTML = `
-      <div class="glass tilt p-6 md:p-8">
-        <div class="flex items-center gap-3">
-          <div class="text-3xl float">${f.icon}</div>
-          <div>
-            <h2 class="brand text-2xl md:text-3xl font-bold bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">${f.title}</h2>
-            <p class="text-sm text-slate-400">${f.desc}</p>
-          </div>
-        </div>
-        <div class="mt-6 grid gap-4">
-          ${f.options ? `
-          <label class="text-sm text-slate-300">${f.options.label}
-            <select class="mt-1 w-full px-4 py-2.5 text-sm">
-              ${f.options.items.map((it, i) => `<option value="${i}">${it}</option>`).join('')}
-            </select>
-          </label>` : ''}
-          <textarea rows="6" placeholder="${f.placeholder}" class="w-full p-4 text-sm"></textarea>
-          <div class="flex flex-wrap gap-3 items-center">
-            <button class="neon-btn run-btn">✨ ${f.btn}</button>
-            <button class="clear-btn px-5 py-2.5 rounded-full glass text-sm transition hover:text-red-300">Clear</button>
-          </div>
-          <div class="out glass p-5 min-h-[80px] hidden"><div class="output text-sm text-slate-200"></div></div>
-        </div>
-      </div>`;
-    panelsEl.appendChild(sec);
-    sec.querySelectorAll('.tilt').forEach(bindTilt);
-
-    const ta = sec.querySelector('textarea');
-    const sel = sec.querySelector('select');
-    const out = sec.querySelector('.out');
-    const outText = sec.querySelector('.output');
-    const runBtn = sec.querySelector('.run-btn');
-
-    runBtn.addEventListener('click', async () => {
-      const text = ta.value.trim();
-      if (!text) { alert('Pehle kuch likho.'); return; }
-      if (!localStorage.getItem(KEY_STORAGE)) { alert('Pehle API Key dalo'); return; }
-      const prompt = f.build(text, sel ? +sel.value : 0);
-      runBtn.disabled = true;
-      out.classList.remove('hidden');
-      outText.innerHTML = '<div class="typing"><span></span><span></span><span></span> <em class="text-slate-400 not-italic ml-2">Typing...</em></div>';
-      try {
-        const reply = await ask(prompt);
-        outText.textContent = reply;
-      } catch (err) {
-        outText.textContent = '❌ ' + err.message;
-      } finally {
-        runBtn.disabled = false;
-      }
-    });
-    sec.querySelector('.clear-btn').addEventListener('click', () => {
-      ta.value = ''; out.classList.add('hidden'); outText.textContent = '';
-    });
+}
+/* =========================================================
+   NAVIGATION + 3D SLIDE
+   ========================================================= */
+function show(target) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.target === target));
+  document.querySelectorAll('#homeSec, #panels .panel').forEach(p => p.classList.remove('active'));
+  const el = target === 'home'
+    ? document.getElementById('homeSec')
+    : document.querySelector(`#panels .panel[data-panel="${target}"]`);
+  if (el) {
+    el.classList.add('active');
+    el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
   }
-
-  /* ---------- NAVIGATION + 3D SLIDE ---------- */
-  function show(target) {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.target === target));
-    document.querySelectorAll('#homeSec, #panels .panel').forEach(p => p.classList.remove('active'));
-    const el = target === 'home' ? document.getElementById('homeSec') : document.querySelector(`#panels .panel[data-panel="${target}"]`);
-    if (el) {
-      el.classList.add('active');
-      el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => show(b.dataset.target)));
-  document.querySelectorAll('.nav-jump').forEach(b => b.addEventListener('click', () => show(b.dataset.target)));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => show(b.dataset.target)));
+document.querySelectorAll('.nav-jump').forEach(b => b.addEventListener('click', () => show(b.dataset.target)));
+document.querySelectorAll('#homeSec .tilt, nav .tilt').forEach(bindTilt);
 </script>
-
-<!-- 3D background + orb (Three.js). Agar ye load na ho, baaki app phir bhi chalega. -->
 <script type="module">
-  try {
-    const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-
-    /* background particles */
-    const bgCanvas = document.getElementById('bgCanvas');
-    const bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true, antialias: true });
-    bgRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    const bgScene = new THREE.Scene();
-    const bgCam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
-    bgCam.position.z = 18;
-    const COUNT = 1400;
-    const pGeo = new THREE.BufferGeometry();
-    const pos = new Float32Array(COUNT * 3), col = new Float32Array(COUNT * 3);
-    const palette = [new THREE.Color('#a78bfa'), new THREE.Color('#22d3ee'), new THREE.Color('#f472b6')];
-    for (let i = 0; i < COUNT; i++) {
-      pos[i*3] = (Math.random() - .5) * 60; pos[i*3+1] = (Math.random() - .5) * 40; pos[i*3+2] = (Math.random() - .5) * 40;
-      const c = palette[i % 3]; col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
-    }
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    pGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.09, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false }));
-    bgScene.add(particles);
-
-    /* hero orb */
-    const orbWrap = document.getElementById('orbWrap');
-    const orbRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    orbRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    orbWrap.appendChild(orbRenderer.domElement);
-    const orbScene = new THREE.Scene();
-    const orbCam = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    orbCam.position.z = 6;
-    const orbGroup = new THREE.Group();
-    orbScene.add(orbGroup);
-    orbScene.add(new THREE.AmbientLight(0x8b5cf6, 0.6));
-    const l1 = new THREE.PointLight(0x22d3ee, 2, 30); l1.position.set(3, 3, 4); orbScene.add(l1);
-    const l2 = new THREE.PointLight(0xf472b6, 2, 30); l2.position.set(-3, -2, 3); orbScene.add(l2);
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3, 4),
-      new THREE.MeshStandardMaterial({ color: 0x4c1d95, emissive: 0x7c3aed, emissiveIntensity: 0.9, metalness: 0.6, roughness: 0.2, flatShading: true }));
-    orbGroup.add(core);
-    const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.75, 2),
-      new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: 0.35 }));
-    orbGroup.add(wire);
-    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.025, 16, 120), new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.7 }));
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.02, 16, 120), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.6 }));
-    ring1.rotation.x = Math.PI / 2.4; ring2.rotation.y = Math.PI / 2.8;
-    orbGroup.add(ring1, ring2);
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
-    const eyeR = eyeL.clone();
-    eyeL.position.set(-0.45, 0.15, 1.2); eyeR.position.set(0.45, 0.15, 1.2);
-    orbGroup.add(eyeL, eyeR);
-
-    let targetRX = 0, targetRY = 0, mouseX = 0, mouseY = 0;
-    orbWrap.addEventListener('pointermove', (e) => {
-      const r = orbWrap.getBoundingClientRect();
-      targetRY = (((e.clientX - r.left) / r.width) * 2 - 1) * 0.9;
-      targetRX = (((e.clientY - r.top) / r.height) * 2 - 1) * 0.6;
-    });
-    orbWrap.addEventListener('pointerleave', () => { targetRX = 0; targetRY = 0; });
-    addEventListener('pointermove', (e) => { mouseX = e.clientX / innerWidth - .5; mouseY = e.clientY / innerHeight - .5; });
-
-    function resize() {
-      bgRenderer.setSize(innerWidth, innerHeight, false);
-      bgCam.aspect = innerWidth / innerHeight; bgCam.updateProjectionMatrix();
-      const w = orbWrap.clientWidth || 300, h = orbWrap.clientHeight || 300;
-      orbRenderer.setSize(w, h);
-      orbCam.aspect = w / h; orbCam.updateProjectionMatrix();
-    }
-    addEventListener('resize', resize);
-    resize();
-
-    const clock = new THREE.Clock();
-    (function animate() {
-      const t = clock.getElapsedTime();
-      particles.rotation.y = t * 0.03 + mouseX * 0.3;
-      particles.rotation.x = mouseY * 0.2;
-      orbGroup.rotation.y += (targetRY - orbGroup.rotation.y) * 0.08 + 0.002;
-      orbGroup.rotation.x += (targetRX - orbGroup.rotation.x) * 0.08;
-      core.scale.setScalar(1 + Math.sin(t * 2) * 0.03);
-      wire.rotation.y = -t * 0.2;
-      ring1.rotation.z = t * 0.4;
-      ring2.rotation.x = t * 0.3;
-      bgRenderer.render(bgScene, bgCam);
-      orbRenderer.render(orbScene, orbCam);
-      requestAnimationFrame(animate);
-    })();
-  } catch (err) {
-    console.warn('3D background load nahi hua:', err);
+try {
+  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const bgCanvas = document.getElementById('bgCanvas');
+  const bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true, antialias: true });
+  bgRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const bgScene = new THREE.Scene();
+  const bgCam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
+  bgCam.position.z = 18;
+  const COUNT = 1400;
+  const pGeo = new THREE.BufferGeometry();
+  const pos = new Float32Array(COUNT * 3), col = new Float32Array(COUNT * 3);
+  const palette = [new THREE.Color('#a78bfa'), new THREE.Color('#22d3ee'), new THREE.Color('#f472b6')];
+  for (let i = 0; i < COUNT; i++) {
+    pos[i*3] = (Math.random() - .5) * 60; pos[i*3+1] = (Math.random() - .5) * 40; pos[i*3+2] = (Math.random() - .5) * 40;
+    const c = palette[i % 3]; col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
   }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  pGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.09, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false }));
+  bgScene.add(particles);
+  const orbWrap = document.getElementById('orbWrap');
+  const orbRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  orbRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  orbWrap.appendChild(orbRenderer.domElement);
+  const orbScene = new THREE.Scene();
+  const orbCam = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  orbCam.position.z = 6;
+  const orbGroup = new THREE.Group();
+  orbScene.add(orbGroup);
+  orbScene.add(new THREE.AmbientLight(0x8b5cf6, 0.6));
+  const l1 = new THREE.PointLight(0x22d3ee, 2, 30); l1.position.set(3, 3, 4); orbScene.add(l1);
+  const l2 = new THREE.PointLight(0xf472b6, 2, 30); l2.position.set(-3, -2, 3); orbScene.add(l2);
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3, 4),
+    new THREE.MeshStandardMaterial({ color: 0x4c1d95, emissive: 0x7c3aed, emissiveIntensity: 0.9, metalness: 0.6, roughness: 0.2, flatShading: true }));
+  orbGroup.add(core);
+  const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.75, 2),
+    new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: 0.35 }));
+  orbGroup.add(wire);
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.025, 16, 120), new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.7 }));
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.02, 16, 120), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.6 }));
+  ring1.rotation.x = Math.PI / 2.4; ring2.rotation.y = Math.PI / 2.8;
+  orbGroup.add(ring1, ring2);
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
+  const eyeR = eyeL.clone();
+  eyeL.position.set(-0.45, 0.15, 1.2); eyeR.position.set(0.45, 0.15, 1.2);
+  orbGroup.add(eyeL, eyeR);
+  let targetRX = 0, targetRY = 0, mouseX = 0, mouseY = 0;
+  orbWrap.addEventListener('pointermove', (e) => {
+    const r = orbWrap.getBoundingClientRect();
+    targetRY = (((e.clientX - r.left) / r.width) * 2 - 1) * 0.9;
+    targetRX = (((e.clientY - r.top) / r.height) * 2 - 1) * 0.6;
+  });
+  orbWrap.addEventListener('pointerleave', () => { targetRX = 0; targetRY = 0; });
+  addEventListener('pointermove', (e) => { mouseX = e.clientX / innerWidth - .5; mouseY = e.clientY / innerHeight - .5; });
+  function resize() {
+    bgRenderer.setSize(innerWidth, innerHeight, false);
+    bgCam.aspect = innerWidth / innerHeight; bgCam.updateProjectionMatrix();
+    const w = orbWrap.clientWidth || 300, h = orbWrap.clientHeight || 300;
+    orbRenderer.setSize(w, h);
+    orbCam.aspect = w / h; orbCam.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize);
+  resize();
+  const clock = new THREE.Clock();
+  (function animate() {
+    const t = clock.getElapsedTime();
+    particles.rotation.y = t * 0.03 + mouseX * 0.3;
+    particles.rotation.x = mouseY * 0.2;
+    orbGroup.rotation.y += (targetRY - orbGroup.rotation.y) * 0.08 + 0.002;
+    orbGroup.rotation.x += (targetRX - orbGroup.rotation.x) * 0.08;
+    core.scale.setScalar(1 + Math.sin(t * 2) * 0.03);
+    wire.rotation.y = -t * 0.2;
+    ring1.rotation.z = t * 0.4;
+    ring2.rotation.x = t * 0.3;
+    bgRenderer.render(bgScene, bgCam);
+    orbRenderer.render(orbScene, orbCam);
+    requestAnimationFrame(animate);
+  })();
+} catch (err) {
+  console.warn('3D load nahi hua:', err);
+}
 </script>
 </body>
 </html>
