@@ -1,7 +1,7 @@
-// api/chat.js - PRAVEEN AI Backend - OpenRouter
+// api/chat.js - PRAVEEN AI
+// Gemini first, OpenRouter fallback
 
 export default async function handler(req, res) {
-  // CORS
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -10,15 +10,14 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  const API_KEY = process.env.OPENROUTER_API_KEY;
+  const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+  const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
-  // Frontend connection check
   if (req.method === "GET") {
     return res.status(200).json({
-      ready: Boolean(API_KEY),
-      message: API_KEY
-        ? "AI connected via OpenRouter"
-        : "OPENROUTER_API_KEY is not configured in Vercel",
+      ready: Boolean(GEMINI_API_KEY || OPENROUTER_API_KEY),
+      geminiReady: Boolean(GEMINI_API_KEY),
+      openRouterReady: Boolean(OPENROUTER_API_KEY),
     });
   }
 
@@ -26,9 +25,9 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  if (!API_KEY) {
+  if (!GEMINI_API_KEY && !OPENROUTER_API_KEY) {
     return res.status(500).json({
-      error: "OPENROUTER_API_KEY is not configured in Vercel.",
+      error: "Set GEMINI_API_KEY or OPENROUTER_API_KEY in Vercel Environment Variables.",
     });
   }
 
@@ -40,26 +39,19 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "No message received." });
     }
 
-    // System instruction: string ya Gemini-style object
     let systemText =
-      "You are PRAVEEN AI, created by Praveen Sahu. Be accurate, friendly and concise. Reply in the language requested by the user; otherwise match the user's language (Hindi, Hinglish or English).";
+      "You are PRAVEEN AI. Be accurate, friendly and concise. Reply in the user's language, such as Hindi, Hinglish or English.";
 
     if (typeof systemInstruction === "string" && systemInstruction.trim()) {
       systemText = systemInstruction;
-    } else if (
-      typeof systemInstruction?.parts?.[0]?.text === "string" &&
-      systemInstruction.parts[0].text.trim()
-    ) {
+    } else if (typeof systemInstruction?.parts?.[0]?.text === "string") {
       systemText = systemInstruction.parts[0].text;
-    } else if (
-      typeof systemInstruction?.text === "string" &&
-      systemInstruction.text.trim()
-    ) {
+    } else if (typeof systemInstruction?.text === "string") {
       systemText = systemInstruction.text;
     }
 
-    // Gemini contents format -> OpenRouter messages format
-    const messages = [{ role: "system", content: systemText }];
+    // Convert incoming Gemini-style contents to text messages
+    const chatMessages = [];
 
     for (const item of contents) {
       let text = "";
@@ -79,65 +71,125 @@ export default async function handler(req, res) {
           ? "assistant"
           : "user";
 
-      messages.push({ role, content: text });
+      chatMessages.push({ role, content: text });
     }
 
-    if (messages.length === 1) {
+    if (chatMessages.length === 0) {
       return res.status(400).json({ error: "No usable message received." });
     }
 
-    // OpenRouter automatically selects an available free chat model
-    const orRes = await fetch(
-      "https://openrouter.ai/api/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${API_KEY}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": "https://praveen-ai.vercel.app",
-          "X-Title": "PRAVEEN AI",
-        },
-        body: JSON.stringify({
-          model: "openrouter/free",
-          messages,
-          temperature: 0.7,
-          max_tokens: 2048,
-        }),
+    let lastError = "";
+
+    // 1) Try Gemini first
+    if (GEMINI_API_KEY) {
+      try {
+        const geminiContents = chatMessages.map((message) => ({
+          role: message.role === "assistant" ? "model" : "user",
+          parts: [{ text: message.content }],
+        }));
+
+        const geminiRes = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": GEMINI_API_KEY,
+            },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: systemText }],
+              },
+              contents: geminiContents,
+              generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: 2048,
+              },
+            }),
+          }
+        );
+
+        const geminiData = await geminiRes.json().catch(() => ({}));
+
+        if (geminiRes.ok) {
+          const reply = geminiData?.candidates?.[0]?.content?.parts
+            ?.map((part) => (typeof part?.text === "string" ? part.text : ""))
+            .join("");
+
+          if (reply && reply.trim()) {
+            return res.status(200).json({
+              reply,
+              provider: "gemini",
+            });
+          }
+
+          lastError = "Gemini returned an empty response.";
+        } else {
+          lastError =
+            geminiData?.error?.message ||
+            `Gemini request failed (${geminiRes.status})`;
+        }
+
+        console.error("Gemini failed; trying OpenRouter:", lastError);
+      } catch (error) {
+        lastError = error?.message || "Gemini request failed.";
+        console.error("Gemini request error; trying OpenRouter:", lastError);
       }
-    );
-
-    const data = await orRes.json().catch(() => ({}));
-
-    if (!orRes.ok) {
-      console.error("OpenRouter error:", data);
-
-      return res.status(orRes.status >= 400 && orRes.status < 600 ? orRes.status : 502).json({
-        error:
-          data?.error?.message ||
-          `OpenRouter request failed (${orRes.status})`,
-      });
     }
 
-    const content = data?.choices?.[0]?.message?.content;
+    // 2) OpenRouter fallback
+    if (OPENROUTER_API_KEY) {
+      const messages = [
+        { role: "system", content: systemText },
+        ...chatMessages,
+      ];
 
-    // Handle string or text-part response
-    let reply = "";
+      try {
+        const openRouterRes = await fetch(
+          "https://openrouter.ai/api/v1/chat/completions",
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": "https://praveen-ai.vercel.app",
+              "X-Title": "PRAVEEN AI",
+            },
+            body: JSON.stringify({
+              model: "openrouter/free",
+              messages,
+              temperature: 0.7,
+              max_tokens: 2048,
+            }),
+          }
+        );
 
-    if (typeof content === "string") {
-      reply = content;
-    } else if (Array.isArray(content)) {
-      reply = content
-        .map((part) => (typeof part?.text === "string" ? part.text : ""))
-        .join("");
+        const openRouterData = await openRouterRes.json().catch(() => ({}));
+
+        if (openRouterRes.ok) {
+          const reply = openRouterData?.choices?.[0]?.message?.content;
+
+          if (typeof reply === "string" && reply.trim()) {
+            return res.status(200).json({
+              reply,
+              provider: "openrouter",
+            });
+          }
+
+          lastError = "OpenRouter returned an empty response.";
+        } else {
+          lastError =
+            openRouterData?.error?.message ||
+            `OpenRouter request failed (${openRouterRes.status})`;
+        }
+      } catch (error) {
+        lastError = error?.message || "OpenRouter request failed.";
+      }
     }
 
-    if (!reply.trim()) {
-      return res.status(502).json({
-        error: "OpenRouter returned an empty response. Please try again.",
-      });
-    }
-
-    return res.status(200).json({ reply });
+    return res.status(502).json({
+      error: lastError || "Gemini and OpenRouter could not generate a response.",
+    });
   } catch (error) {
     console.error("PRAVEEN AI server error:", error);
 
