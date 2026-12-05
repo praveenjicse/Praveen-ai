@@ -1,25 +1,30 @@
-# Praveen AI 🤖
 
-An All-in-One AI Assistant - Chat, Summarize, Translate, Code, Caption, Story and Image Prompt, all in one place.
 
-## ✨ Features
-- 💬 Chat AI - Q&A in Hindi / English
-- 📝 Summarizer - Long text to short summary
-- 🌐 Translator - Hindi ⇄ English
-- 💻 Code Helper - Write, Fix and Explain Code
-- 📸 Caption Maker - Instagram Captions + Hashtags
-- ✍️ Story Writer - Story, Essay, Application
-- 🎨 Prompt Maker - AI Image Prompts
-- 3D Interactive UI + Glassmorphism Design
+# PRAVEEN AI — Full Functional Starter🤖
 
-## 🛠️ Tech Stack
-- HTML, CSS, JavaScript, Tailwind CSS
-- Three.js - 3D Background & Orb
-- Google Gemini API (gemini-1.5-flash)
-- Vercel Hosting
+## Features included
+- Responsive dashboard with animated 3D robot (Three.js)
+- Gemini AI chat, Hindi/English language matching
+- Voice input using browser speech recognition and spoken replies
+- PDF text extraction and AI Q&A (selectable-text PDFs; first 40 pages; 65k extracted characters)
+- Study & quiz generator
+- Summarizer, translator, code helper, writing studio
+- Local chat history
+- Task manager with completion/deletion and date assignment
+- Calendar view for tasks
+- Notes with local save/delete
+- Settings for response language and voice output
+- API health status panel
 
-## 🚀 Live Demo
-https://praveen-ai-gray.vercel.app/
+## Deploy to Vercel
+1. Extract this ZIP.
+2. Upload `index.html`, `api/` folder and this `README.md` to a GitHub repository (files must be at repository root, not nested inside another folder).
+3. Import the repository at https://vercel.com/new and deploy.
+4. In Vercel → Project → Settings → Environment Variables add:
+   - Key: `GEMINI_API_KEY`
+   - Value: your Google AI Studio API key
+5. Redeploy after adding the environment variable.
+6. Open the Vercel URL over HTTPS. Voice recognition works best in Chrome/Edge.
 
-## 👨‍💻 Made By
-Praveen Sahu
+
+
