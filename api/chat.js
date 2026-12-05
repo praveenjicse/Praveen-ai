@@ -1,18 +1,3 @@
-Perfect choice! OpenRouter me ek hi Key se sab chalega, aur Free model bhi milega.
-
-Ye lo tumhara *Final `api/chat.js` for OpenRouter* - ye tumhare `index.html` se 100% match karega.
-
-*Pehle Key lo (2 minute):*
-1. `openrouter.ai` kholo -> Sign Up / Login karo
-2. Upar *Keys* pe click karo -> *Create Key* dabao
-3. Key copy kar lo (ye ek hi baar dikhegi)
-
-*Ab GitHub + Vercel me:*
-1. GitHub me `api/chat.js` kholo -> sab delete karo -> neeche wala code paste karo -> Commit
-2. Vercel me jao -> *Settings -> Environment Variables* -> Naya add karo:
-   - Name: `OPENROUTER_API_KEY`
-   - Value: Jo Key copy ki thi
-3. *Redeploy* dabao - Bina iske nahi chalega
 // api/chat.js - PRAVEEN AI Backend - OpenRouter Version
 
 export default async function handler(req, res) {
@@ -106,9 +91,3 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Server error: ' + err.message });
   }
 }
-*Iske baad:*
-- Sidebar me `🟢 AI connected via OpenRouter` aayega
-- `index.html` me *kuch change mat karna*, wo jaisa hai waisa hi rahega
-- Home me `Hello` likh ke bhejo, robot ab OpenRouter se bol ke jawab dega
-
-Paste + Key add + Redeploy kar diya to bata dena, main check kar lunga kya dikh raha hai.
