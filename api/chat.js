@@ -1,9 +1,10 @@
-// api/chat.js - PRAVEEN AI Backend - OpenRouter Version
+// api/chat.js - PRAVEEN AI Backend - OpenRouter
 
 export default async function handler(req, res) {
+  // CORS
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -11,13 +12,13 @@ export default async function handler(req, res) {
 
   const API_KEY = process.env.OPENROUTER_API_KEY;
 
-  // Frontend check: AI connected hai ya nahi
+  // Frontend connection check
   if (req.method === "GET") {
     return res.status(200).json({
       ready: Boolean(API_KEY),
       message: API_KEY
         ? "AI connected via OpenRouter"
-        : "Add OPENROUTER_API_KEY in Vercel",
+        : "OPENROUTER_API_KEY is not configured in Vercel",
     });
   }
 
@@ -27,7 +28,7 @@ export default async function handler(req, res) {
 
   if (!API_KEY) {
     return res.status(500).json({
-      error: "OPENROUTER_API_KEY not configured in Vercel.",
+      error: "OPENROUTER_API_KEY is not configured in Vercel.",
     });
   }
 
@@ -39,14 +40,15 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "No message received." });
     }
 
+    // System instruction: string ya Gemini-style object
     let systemText =
       "You are PRAVEEN AI, created by Praveen Sahu. Be accurate, friendly and concise. Reply in the language requested by the user; otherwise match the user's language (Hindi, Hinglish or English).";
 
     if (typeof systemInstruction === "string" && systemInstruction.trim()) {
       systemText = systemInstruction;
     } else if (
-      systemInstruction?.parts?.[0]?.text &&
-      typeof systemInstruction.parts[0].text === "string"
+      typeof systemInstruction?.parts?.[0]?.text === "string" &&
+      systemInstruction.parts[0].text.trim()
     ) {
       systemText = systemInstruction.parts[0].text;
     } else if (
@@ -56,24 +58,26 @@ export default async function handler(req, res) {
       systemText = systemInstruction.text;
     }
 
+    // Gemini contents format -> OpenRouter messages format
     const messages = [{ role: "system", content: systemText }];
 
     for (const item of contents) {
-      const text =
-        item?.parts
-          ?.map((part) => (typeof part?.text === "string" ? part.text : ""))
-          .join("") ||
-        (typeof item?.content === "string" ? item.content : "");
+      let text = "";
+
+      if (Array.isArray(item?.parts)) {
+        text = item.parts
+          .map((part) => (typeof part?.text === "string" ? part.text : ""))
+          .join("");
+      } else if (typeof item?.content === "string") {
+        text = item.content;
+      }
 
       if (!text.trim()) continue;
 
-      let role = "user";
-
-      if (item?.role === "model" || item?.role === "assistant") {
-        role = "assistant";
-      } else if (item?.role === "user") {
-        role = "user";
-      }
+      const role =
+        item?.role === "model" || item?.role === "assistant"
+          ? "assistant"
+          : "user";
 
       messages.push({ role, content: text });
     }
@@ -82,66 +86,63 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "No usable message received." });
     }
 
-    const MODELS = [
-      "meta-llama/llama-3.1-8b-instruct:free",
-      "google/gemma-3-4b-it:free",
-      "deepseek/deepseek-chat-v3.1:free",
-      "qwen/qwen-3-235b-a22b:free",
-    ];
-
-    let lastError = "";
-
-    for (const model of MODELS) {
-      try {
-        const orRes = await fetch(
-          "https://openrouter.ai/api/v1/chat/completions",
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${API_KEY}`,
-              "Content-Type": "application/json",
-              "HTTP-Referer": "https://praveen-ai.vercel.app",
-              "X-Title": "PRAVEEN AI",
-            },
-            body: JSON.stringify({
-              model,
-              messages,
-              temperature: 0.7,
-              max_tokens: 2048,
-            }),
-          }
-        );
-
-        const data = await orRes.json().catch(() => ({}));
-
-        if (orRes.ok) {
-          const reply = data?.choices?.[0]?.message?.content;
-
-          if (typeof reply === "string" && reply.trim()) {
-            return res.status(200).json({ reply });
-          }
-        }
-
-        lastError =
-          data?.error?.message || `Model ${model} failed (${orRes.status})`;
-
-        console.error(`OpenRouter model failed: ${model}`, lastError);
-
-        if (orRes.status === 401) break;
-      } catch (error) {
-        lastError = error?.message || "OpenRouter request failed";
-        console.error(`Request failed for model: ${model}`, lastError);
+    // OpenRouter automatically selects an available free chat model
+    const orRes = await fetch(
+      "https://openrouter.ai/api/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${API_KEY}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer": "https://praveen-ai.vercel.app",
+          "X-Title": "PRAVEEN AI",
+        },
+        body: JSON.stringify({
+          model: "openrouter/free",
+          messages,
+          temperature: 0.7,
+          max_tokens: 2048,
+        }),
       }
+    );
+
+    const data = await orRes.json().catch(() => ({}));
+
+    if (!orRes.ok) {
+      console.error("OpenRouter error:", data);
+
+      return res.status(orRes.status >= 400 && orRes.status < 600 ? orRes.status : 502).json({
+        error:
+          data?.error?.message ||
+          `OpenRouter request failed (${orRes.status})`,
+      });
     }
 
-    return res.status(500).json({
-      error: lastError || "All OpenRouter models failed. Check the API key.",
-    });
+    const content = data?.choices?.[0]?.message?.content;
+
+    // Handle string or text-part response
+    let reply = "";
+
+    if (typeof content === "string") {
+      reply = content;
+    } else if (Array.isArray(content)) {
+      reply = content
+        .map((part) => (typeof part?.text === "string" ? part.text : ""))
+        .join("");
+    }
+
+    if (!reply.trim()) {
+      return res.status(502).json({
+        error: "OpenRouter returned an empty response. Please try again.",
+      });
+    }
+
+    return res.status(200).json({ reply });
   } catch (error) {
-    console.error("Server Error:", error);
+    console.error("PRAVEEN AI server error:", error);
 
     return res.status(500).json({
-      error: "Server error: " + (error?.message || "Unknown error"),
+      error: "Server error. Please try again.",
     });
   }
 }
